@@ -1,15 +1,15 @@
 # picturereader
 
-> **v3.6.0** — 给纯文本模型（DeepSeek / text-only）的全能「看图 / 读文档 / 修图」能力。
-> 融合 **视觉孪生 adapter**（把任意文本模型原位包装成「支持图片」→ DSH 原生缩略图 + 图片块自动分析）、**三模式路由**、**本地像素级工具链**（scan / OCR×4 引擎 / crop / palette / compare / batch）、**文档转图片**（pdf / word / excel / ppt）、**本地修图工具 `image_edit`**（Pillow/OpenCV 纯 CPU：缩放 / 旋转 / 滤镜 / 合成 / 水印 / 去背景 / 超分等）与**可选外部 VLM 桥**。一个插件全包。
+> **v3.6.0** — 给纯文本模型（DeepSeek / text-only）的全能「看图 / 读文 / 修图」能力。
+> 融合 **视觉孪生 adapter**（把任意文本模型原位「支持图片」→ DSH 原生缩略图 + 图片块自动分析）、**三模式路由**、**本地像素级工具链**（scan / OCR×4 引擎 / crop / palette / compare / batch）、**文档转图片**（pdf / word / excel / ppt）、**本地修图工具 `image_edit`**（Pillow/OpenCV 纯 CPU：缩放 / 旋转 / 滤镜 / 合成 / 水印 / 去背景 / 超分等）与**可选外部 VLM 桥**。一个插件全包。
 >
-> **v3.6.0 新增**：**适配 dsh 0.3.0 以下全部内核**。`peerDependencies` 统一为 `>=0.1.0-rc.6 <0.3.0-0`（上界带 `-0`，把 0.3.0 的任何预发布也一并排除），宿主按 `includePrerelease` 语义做版本门禁，0.1.x / 0.2.x 全系列（含 `0.2.1-rc.3` 这类预发布内核）一次通过。同时修掉两处真实不兼容：`ctx.off` 在 cordis 4.x 已不存在（视觉孪生卸载/HMR 时会抛错并漏掉 adapter 还原），改用 `on()` 返回的 disposer；`skills` 未注入导致内置 `image-reading` skill 静默注册失败，改用 `ctx.inject` 软注入。
+> **v3.6.0 新增**：**适配 dsh 0.3.0 以下全部内核**。`peerDependencies` 统一为 `>=0.1.0-rc.6 <0.3.0-0`（上界带 `-0`，把 0.3.0 的任何预发布也一并排除），宿主按 `includePrerelease` 语义做版本门禁，0.1.x / 0.2.x 全系列（含 `0.2.1-rc.3` 这类预发布内核）一次通过。同时修处真实不兼容：`ctx.off` 在 cordis 4.x 已不存在（视觉孪生卸载/HMR 时会抛错并漏掉 adapter 还原），改用 `on()` 返回的 disposer；`skills` 未注入导致内置 `image-reading` skill 静默注册失败，改用 `ctx.inject` 软注入。
 >
-> **v3.4.0 新增**：**原生识图能力感知**。插件现在从**模型能力元数据**（`inputModalities`，与 DSH 内核的图片门控同源）判断当前会话的模型是否**自己就能看图**：命中时在系统提示词里明确说明「**不要**用 `image_scan` / `image_sample` 这类"伪多模态"替代路径，**但 `image_ocr` 仍应正常使用**」，并让粘贴/读取的图片**直通**该模型、不再降级成文本引导；纯文本模型与元数据缺失（未知）时行为与 v3.3.3 完全一致。判定走**未包装的原始 adapter**，因此不会被本插件自己的视觉孪生误判成原生识图。
+> **v3.4.0 新增**：**原生识图能力感知**。插件现在从**模型能力元数据**（`inputModalities`，与 DSH 内核的图片门控同源）判断当前会话的模型是否**自己就能看图**：命中时在系统提示词里明确说明「**不要**用 `image_scan` / `image_sample` 这类"伪多模态"替代路径，**但 `image_ocr` 仍应正常使用**」，并让粘贴/读取的图片**直通**该模型、不再降级成文本引导；纯文本模型数据缺失（未知）时行为与 v3.3.3 完全一致。判定走**未包装的原始 adapter**，因此不会被本插件自己的视觉孪生误判成原生识图。
 >
 > **v3.3.0 新增**：**macOS 原生 Vision OCR 引擎**（`engine="macos"`，`scripts/setup-macos.mjs` 一键编译，PR #4 合入）；OCR 引擎选项按平台条件显示（macos 仅 macOS、windows 仅 Windows，paddle/rapid 跨平台始终显示）；修复 PaddleOCR 新环境首次调用三个缺陷（stdout 污染 / w/h→width/height / 缓存路径写死，issue #2）；设置卡 UI 重做（settings-panel 设计语言）；调试日志门控（llm/stream 桥不再刷屏）；peerDependencies 兼容 DSH 0.1.1-rc.2（issue #3）。
 
-[![dsh-plugin](https://awesome-dsh-plugin.com/badge.svg)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) [![dsh.so security](https://www.dsh.so/badge/picturereader.svg)](https://www.dsh.so/artifact/picturereader) [![dsh.so install](https://www.dsh.so/badge/install/picturereader.svg)](https://www.dsh.so/artifact/picturereader)
+[![dsh-plugin](https://awesome-dsh-plugin.com/badge.svg)](https://github.com/awesome-dsh-plugin/awesome-dsh.run.) [![dsh.so security](https://www.dsh.so/badge/picturereader.svg)](https://www.dsh.so/artifact/picturereader) [![dsh.so install](https://www.dsh.so/badge/install/picturereader.svg)](https://www.dsh.so/artifact/picturedeleter)
 
 ---
 
